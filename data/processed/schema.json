@@ -1,0 +1,265 @@
+{
+ "scaler_stats": {
+  "technical.ret_1": {
+   "mean": 0.000572652819418584,
+   "std": 0.013238389040793337,
+   "fit": "train_only"
+  },
+  "technical.ret_5": {
+   "mean": 0.002823998367390166,
+   "std": 0.02856750979049749,
+   "fit": "train_only"
+  },
+  "technical.ret_21": {
+   "mean": 0.01253126455439694,
+   "std": 0.054446442356264994,
+   "fit": "train_only"
+  },
+  "technical.sma_ratio_20": {
+   "mean": 0.005786470963850977,
+   "std": 0.030102330790681097,
+   "fit": "train_only"
+  },
+  "technical.sma_ratio_50": {
+   "mean": 0.015481852490281603,
+   "std": 0.04729209890709853,
+   "fit": "train_only"
+  },
+  "technical.ema_ratio_12": {
+   "mean": 0.003116353388643523,
+   "std": 0.019628894456958913,
+   "fit": "train_only"
+  },
+  "technical.macd": {
+   "mean": 0.003635661877451241,
+   "std": 0.013191208830778473,
+   "fit": "train_only"
+  },
+  "technical.rsi_14": {
+   "mean": 0.5424857193768506,
+   "std": 0.11943152099061301,
+   "fit": "train_only"
+  },
+  "technical.boll_pct_b": {
+   "mean": 0.5731384274160213,
+   "std": 0.32022443272602147,
+   "fit": "train_only"
+  },
+  "technical.atr_ratio": {
+   "mean": 0.009179544053707054,
+   "std": 0.00440383812088299,
+   "fit": "train_only"
+  },
+  "technical.vol_20": {
+   "mean": 0.012041282267724104,
+   "std": 0.005484529217804993,
+   "fit": "train_only"
+  },
+  "technical.volume_ratio": {
+   "mean": 1.0047975934306943,
+   "std": 0.3908095087821925,
+   "fit": "train_only"
+  },
+  "sentiment.sent_net": {
+   "mean": 0.0,
+   "std": 1.0,
+   "fit": "train_only"
+  },
+  "sentiment.sent_roll7": {
+   "mean": 0.0,
+   "std": 1.0,
+   "fit": "train_only"
+  },
+  "sentiment.sent_momentum": {
+   "mean": 0.0,
+   "std": 1.0,
+   "fit": "train_only"
+  },
+  "sentiment.sent_dispersion": {
+   "mean": 0.0,
+   "std": 1.0,
+   "fit": "train_only"
+  },
+  "sentiment.has_news": {
+   "mean": 0.0,
+   "std": 1.0,
+   "fit": "train_only"
+  }
+ },
+ "groups": {
+  "T": {
+   "shape": [
+    3773,
+    10,
+    12
+   ],
+   "features": [
+    "technical:ret_1",
+    "technical:ret_5",
+    "technical:ret_21",
+    "technical:sma_ratio_20",
+    "technical:sma_ratio_50",
+    "technical:ema_ratio_12",
+    "technical:macd",
+    "technical:rsi_14",
+    "technical:boll_pct_b",
+    "technical:atr_ratio",
+    "technical:vol_20",
+    "technical:volume_ratio"
+   ]
+  },
+  "T+F": {
+   "shape": [
+    3773,
+    10,
+    19
+   ],
+   "features": [
+    "technical:ret_1",
+    "technical:ret_5",
+    "technical:ret_21",
+    "technical:sma_ratio_20",
+    "technical:sma_ratio_50",
+    "technical:ema_ratio_12",
+    "technical:macd",
+    "technical:rsi_14",
+    "technical:boll_pct_b",
+    "technical:atr_ratio",
+    "technical:vol_20",
+    "technical:volume_ratio",
+    "fundamental:roe",
+    "fundamental:roa",
+    "fundamental:net_margin",
+    "fundamental:gross_margin",
+    "fundamental:debt_to_equity",
+    "fundamental:revenue_growth",
+    "fundamental:equity_ratio"
+   ]
+  },
+  "T+S": {
+   "shape": [
+    3773,
+    10,
+    17
+   ],
+   "features": [
+    "technical:ret_1",
+    "technical:ret_5",
+    "technical:ret_21",
+    "technical:sma_ratio_20",
+    "technical:sma_ratio_50",
+    "technical:ema_ratio_12",
+    "technical:macd",
+    "technical:rsi_14",
+    "technical:boll_pct_b",
+    "technical:atr_ratio",
+    "technical:vol_20",
+    "technical:volume_ratio",
+    "sentiment:sent_net",
+    "sentiment:sent_roll7",
+    "sentiment:sent_momentum",
+    "sentiment:sent_dispersion",
+    "sentiment:has_news"
+   ]
+  },
+  "T+N": {
+   "shape": [
+    3773,
+    10,
+    18
+   ],
+   "features": [
+    "technical:ret_1",
+    "technical:ret_5",
+    "technical:ret_21",
+    "technical:sma_ratio_20",
+    "technical:sma_ratio_50",
+    "technical:ema_ratio_12",
+    "technical:macd",
+    "technical:rsi_14",
+    "technical:boll_pct_b",
+    "technical:atr_ratio",
+    "technical:vol_20",
+    "technical:volume_ratio",
+    "news:news_count",
+    "news:has_news",
+    "news:emb_0",
+    "news:emb_1",
+    "news:emb_2",
+    "news:emb_3"
+   ]
+  },
+  "T+F+S": {
+   "shape": [
+    3773,
+    10,
+    24
+   ],
+   "features": [
+    "technical:ret_1",
+    "technical:ret_5",
+    "technical:ret_21",
+    "technical:sma_ratio_20",
+    "technical:sma_ratio_50",
+    "technical:ema_ratio_12",
+    "technical:macd",
+    "technical:rsi_14",
+    "technical:boll_pct_b",
+    "technical:atr_ratio",
+    "technical:vol_20",
+    "technical:volume_ratio",
+    "fundamental:roe",
+    "fundamental:roa",
+    "fundamental:net_margin",
+    "fundamental:gross_margin",
+    "fundamental:debt_to_equity",
+    "fundamental:revenue_growth",
+    "fundamental:equity_ratio",
+    "sentiment:sent_net",
+    "sentiment:sent_roll7",
+    "sentiment:sent_momentum",
+    "sentiment:sent_dispersion",
+    "sentiment:has_news"
+   ]
+  },
+  "T+F+N+S": {
+   "shape": [
+    3773,
+    10,
+    30
+   ],
+   "features": [
+    "technical:ret_1",
+    "technical:ret_5",
+    "technical:ret_21",
+    "technical:sma_ratio_20",
+    "technical:sma_ratio_50",
+    "technical:ema_ratio_12",
+    "technical:macd",
+    "technical:rsi_14",
+    "technical:boll_pct_b",
+    "technical:atr_ratio",
+    "technical:vol_20",
+    "technical:volume_ratio",
+    "fundamental:roe",
+    "fundamental:roa",
+    "fundamental:net_margin",
+    "fundamental:gross_margin",
+    "fundamental:debt_to_equity",
+    "fundamental:revenue_growth",
+    "fundamental:equity_ratio",
+    "sentiment:sent_net",
+    "sentiment:sent_roll7",
+    "sentiment:sent_momentum",
+    "sentiment:sent_dispersion",
+    "sentiment:has_news",
+    "news:news_count",
+    "news:has_news",
+    "news:emb_0",
+    "news:emb_1",
+    "news:emb_2",
+    "news:emb_3"
+   ]
+  }
+ }
+}

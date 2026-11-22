@@ -1,0 +1,59 @@
+{
+ "algorithm": "A2C",
+ "seed": 0,
+ "total_timesteps": 30000,
+ "best_val_sharpe": 0.8399339882748837,
+ "final_val_sharpe": 0.7389131012049195,
+ "val_history": [
+  {
+   "step": 4000,
+   "val_sharpe": 0.8132638081956529
+  },
+  {
+   "step": 8000,
+   "val_sharpe": 0.8181256423478286
+  },
+  {
+   "step": 12000,
+   "val_sharpe": 0.8399339882748837
+  },
+  {
+   "step": 16000,
+   "val_sharpe": 0.8091190469032957
+  },
+  {
+   "step": 20000,
+   "val_sharpe": 0.7741343583825483
+  },
+  {
+   "step": 24000,
+   "val_sharpe": 0.7480341611476052
+  },
+  {
+   "step": 28000,
+   "val_sharpe": 0.7525875681743956
+  }
+ ],
+ "algo_cfg": {
+  "algorithm": "A2C",
+  "learning_rate": 0.0007,
+  "n_steps": 32,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "ent_coef": 0.01,
+  "total_timesteps": 30000,
+  "n_envs": 4
+ },
+ "env_cfg": {
+  "cost_bps": 5,
+  "max_weight": 0.35,
+  "min_cash": 0.0,
+  "reward": "log_return",
+  "lambda_vol": 0.5,
+  "lambda_dd": 0.5,
+  "lambda_turnover": 0.1,
+  "episode_len": 252,
+  "initial_cash_weight": 0.0,
+  "lookback": 10
+ }
+}

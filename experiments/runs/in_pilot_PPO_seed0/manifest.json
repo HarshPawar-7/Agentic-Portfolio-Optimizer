@@ -1,0 +1,61 @@
+{
+ "algorithm": "PPO",
+ "seed": 0,
+ "total_timesteps": 30000,
+ "best_val_sharpe": 0.8089067603900947,
+ "final_val_sharpe": 0.7474288239806041,
+ "val_history": [
+  {
+   "step": 4000,
+   "val_sharpe": 0.7893649596611043
+  },
+  {
+   "step": 8000,
+   "val_sharpe": 0.7605250647744781
+  },
+  {
+   "step": 12000,
+   "val_sharpe": 0.764025717850039
+  },
+  {
+   "step": 16000,
+   "val_sharpe": 0.8089067603900947
+  },
+  {
+   "step": 20000,
+   "val_sharpe": 0.7986066185524121
+  },
+  {
+   "step": 24000,
+   "val_sharpe": 0.7715095984211581
+  },
+  {
+   "step": 28000,
+   "val_sharpe": 0.7478243382634245
+  }
+ ],
+ "algo_cfg": {
+  "algorithm": "PPO",
+  "learning_rate": 0.0003,
+  "n_steps": 512,
+  "batch_size": 256,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "clip_range": 0.2,
+  "ent_coef": 0.0,
+  "total_timesteps": 30000,
+  "n_envs": 4
+ },
+ "env_cfg": {
+  "cost_bps": 5,
+  "max_weight": 0.35,
+  "min_cash": 0.0,
+  "reward": "log_return",
+  "lambda_vol": 0.5,
+  "lambda_dd": 0.5,
+  "lambda_turnover": 0.1,
+  "episode_len": 252,
+  "initial_cash_weight": 0.0,
+  "lookback": 10
+ }
+}

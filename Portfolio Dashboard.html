@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portfolio Simulator – Indian Equities</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF1EE;--panel:#FAFBF9;--ink:#17202A;--mut:#5D6975;--line:#D5DAD5;--keep:#0E6B5C;--sell:#B23A2E;--trim:#A8680F;--band:rgba(14,107,92,.14);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12171C;--panel:#1A2128;--ink:#E6EBEE;--mut:#92A0AB;--line:#2B353E;--keep:#43B79F;--sell:#E8756A;--trim:#E0A23D;--band:rgba(67,183,159,.18);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12171C;--panel:#1A2128;--ink:#E6EBEE;--mut:#92A0AB;--line:#2B353E;--keep:#43B79F;--sell:#E8756A;--trim:#E0A23D;--band:rgba(67,183,159,.18);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.app{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;max-width:1280px;margin:0 auto;padding:20px}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;align-self:start;position:sticky;top:12px}
+h1{font-size:19px;margin:0 0 2px;font-weight:800;letter-spacing:-.01em}
+h2{font-size:15px;margin:0 0 8px;font-weight:600}
+.sub{color:var(--mut);font-size:13px;margin:0 0 14px}
+.ctl{margin:0 0 14px}
+.ctl label{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:4px}
+.ctl label b{color:var(--ink);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--keep)}
+input[type=number]{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+.presets{display:flex;gap:6px;margin-bottom:14px}
+button{font:inherit;cursor:pointer;color:var(--ink)}
+.presets button{flex:1;padding:6px 4px;border:1px solid var(--line);background:var(--bg);border-radius:6px;font-size:13px}
+.presets button:hover,button:focus-visible,input:focus-visible{outline:2px solid var(--keep);outline-offset:1px}
+fieldset{border:1px solid var(--line);border-radius:8px;margin:0 0 14px;padding:10px 12px 2px}
+legend{font-size:13px;color:var(--mut);padding:0 4px}
+main{min-width:0}
+.hero{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:16px}
+.big{font-size:clamp(28px,5vw,44px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.big small{font-size:.45em;font-weight:500;color:var(--mut);letter-spacing:0}
+.stats{display:flex;flex-wrap:wrap;gap:6px 26px;margin:10px 0 6px;font-size:13px;color:var(--mut)}
+.stats b{display:block;color:var(--ink);font-size:17px;font-weight:600}
+.warn{background:rgba(168,104,15,.12);border-left:3px solid var(--trim);padding:8px 12px;margin:8px 0;font-size:13px;border-radius:0 6px 6px 0}
+svg{display:block;width:100%;height:auto}
+.lg{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:4px}
+.lg i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.sum{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.chip{padding:3px 11px;border-radius:99px;font-size:13px;font-weight:600;border:1px solid currentColor}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th{font-weight:500;color:var(--mut);font-size:12px;text-align:left;padding:4px 8px 8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:14px}
+tr:last-child td{border-bottom:0}
+td small{display:block;color:var(--mut);font-size:12px}
+.r{text-align:right}
+.tb{height:8px;background:var(--line);border-radius:4px;width:90px;display:inline-block;vertical-align:middle;margin-right:8px;overflow:hidden}
+.tb span{display:block;height:100%;background:var(--keep)}
+.tag{font-weight:600;font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:3px 8px;font-size:12px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+td input{width:62px;padding:4px 6px;text-align:right}
+.sec{display:flex;height:14px;border-radius:4px;overflow:hidden;margin:6px 0 8px}
+.sl{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+.sl i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.pl{font-weight:600}
+td input[data-a]{width:86px}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.board h3{font-size:14px;margin:0 0 6px;padding-bottom:6px;border-bottom:2px solid currentColor}
+.board ul{list-style:none;margin:0;padding:0}
+.board li{padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink)}
+.board li small{display:block;color:var(--mut);font-size:12px}
+.board .none{color:var(--mut);font-size:13px}
+.foot{color:var(--mut);font-size:12px;margin:14px 2px 0;max-width:80ch}
+@media(max-width:900px){.app{grid-template-columns:1fr;padding:12px}aside{position:static}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+ <h1>Portfolio simulator</h1>
+ <p class="sub">Set the return you want. The model picks which Indian stocks to keep and what to buy or sell.</p>
+ <div class="presets" id="presets"></div>
+ <div class="ctl"><label>Target return / year <b id="v-target"></b></label><input type="range" id="target" min="6" max="30" step="0.5"></div>
+ <div class="ctl"><label>Horizon <b id="v-years"></b></label><input type="range" id="years" min="1" max="10" step="1"></div>
+ <div class="ctl"><label for="cash">Free cash in account (₹)</label><input type="number" id="cash" min="0" step="10000"></div>
+ <div class="ctl"><label>Max in one stock <b id="v-cap"></b></label><input type="range" id="cap" min="8" max="35" step="1"></div>
+ <div class="ctl"><label>Trading cost <b id="v-cost"></b></label><input type="range" id="cost" min="0" max="1" step="0.05"></div>
+ <fieldset><legend>How much to trust each signal</legend>
+  <div class="ctl"><label>Fundamental <b id="v-f"></b></label><input type="range" id="sw-f" min="0" max="2" step="0.1"></div>
+  <div class="ctl"><label>Technical <b id="v-t"></b></label><input type="range" id="sw-t" min="0" max="2" step="0.1"></div>
+  <div class="ctl"><label>News <b id="v-n"></b></label><input type="range" id="sw-n" min="0" max="2" step="0.1"></div>
+  <div class="ctl"><label>Sentiment <b id="v-s"></b></label><input type="range" id="sw-s" min="0" max="2" step="0.1"></div>
+ </fieldset>
+</aside>
+<main>
+ <section class="hero" aria-live="polite">
+  <div class="big" id="big"></div>
+  <div class="stats" id="stats"></div>
+  <div id="warns"></div>
+  <div id="chart"></div>
+  <div class="lg"><span><i style="border-color:var(--keep)"></i>Suggested plan (median)</span><span><i style="border-color:var(--mut);border-top-style:dashed"></i>Keep current holdings</span><span><i style="border-color:var(--trim)"></i>Equal weight, all 15</span><span><i style="border-color:var(--band);border-top-width:8px"></i>Plan, 10th–90th percentile</span></div>
+ </section>
+ <section class="panel" style="margin-bottom:16px">
+  <h2>Holdings</h2>
+  <div class="stats" id="holdSum" style="margin-top:0"></div>
+  <table><thead><tr><th>Instrument</th><th class="r">Qty.</th><th class="r">Avg. cost</th><th class="r">LTP</th><th class="r">Cur. val</th><th class="r">P&amp;L</th><th class="r">Net chg.</th><th class="r">Day chg.</th><th>Model says</th></tr></thead><tbody id="holdBody"></tbody></table>
+ </section>
+ <section class="panel" style="margin-bottom:16px">
+  <h2>Keep, trim or exit</h2>
+  <div class="sum" id="sum"></div>
+  <div class="board" id="board"></div>
+ </section>
+ <section class="panel">
+  <h2>All 15 stocks: targets, quantity and overrides</h2>
+  <table><thead><tr><th>Stock</th><th>Signals F · T · N · S</th><th class="r">Exp. return</th><th class="r">Held qty</th><th>Target %</th><th>Action</th><th>Override</th></tr></thead><tbody id="rows"></tbody></table>
+ </section>
+ <section class="panel" style="margin-top:16px">
+  <h2>Sector mix after rebalancing</h2>
+  <div class="sec" id="secbar"></div><div class="sl" id="secleg"></div>
+ </section>
+ <p class="foot">Illustrative data, not live. Holdings, prices, volatility and signal scores in the <code>STOCKS</code> array are placeholders; replace them with the outputs of your FinBERT, technical and fundamental pipeline. Expected returns come from a simple score-to-return map, and weights from a long-only mean-variance solve. Research and education only, not financial advice.</p>
+</main>
+</div>
+<script>
+// Replace with your pipeline output. sig = [fundamental, technical, news, sentiment] in -1..1
+const STOCKS=[
+["RELIANCE","Reliance Industries","Energy",1420,22,[.3,.1,.2,.1]],
+["TCS","Tata Consultancy","IT",3350,20,[.5,-.2,.1,.2]],
+["HDFCBANK","HDFC Bank","Financials",1010,19,[.6,.3,.4,.5]],
+["INFY","Infosys","IT",1580,23,[.4,.2,.3,.4]],
+["ICICIBANK","ICICI Bank","Financials",1330,22,[.7,.5,.4,.3]],
+["ITC","ITC","FMCG",410,18,[.5,-.3,-.1,0]],
+["LT","Larsen & Toubro","Industrials",3650,24,[.4,.6,.5,.5]],
+["BHARTIARTL","Bharti Airtel","Telecom",1980,21,[.5,.7,.6,.4]],
+["SBIN","State Bank of India","Financials",840,26,[.3,.2,.1,-.1]],
+["HINDUNILVR","Hindustan Unilever","FMCG",2450,17,[-.1,-.4,-.2,-.1]],
+["SUNPHARMA","Sun Pharma","Pharma",1730,22,[.5,.4,.3,.5]],
+["MARUTI","Maruti Suzuki","Auto",12400,25,[.2,-.1,.1,-.2]],
+["TATASTEEL","Tata Steel","Metals",165,32,[-.3,-.5,-.4,-.3]],
+["BAJFINANCE","Bajaj Finance","Financials",950,30,[.4,.3,.2,.2]],
+["NTPC","NTPC","Utilities",345,24,[.2,.5,.3,.4]]];
+const DAY={RELIANCE:.0042,TCS:-.0065,HDFCBANK:.0118,INFY:-.0021,ICICIBANK:.0074,ITC:-.0033,LT:.0151,BHARTIARTL:.0089,SBIN:-.0112,HINDUNILVR:-.0048,SUNPHARMA:.0063,MARUTI:.0027,TATASTEEL:-.0186,BAJFINANCE:.0095,NTPC:.0031};
+const RF=6.8,N=STOCKS.length,SEC=[...new Set(STOCKS.map(s=>s[2]))];
+const COL=["#0E6B5C","#3E7CB1","#A8680F","#8A5FB4","#B23A2E","#5F8D3A","#C27A9E","#6B7A8C","#D9A441"];
+const st={target:15,years:5,capital:0,cash:10000,cap:20,cost:.25,sw:{f:1,t:1,n:.6,s:.6},mode:STOCKS.map(()=>0),
+hold:{RELIANCE:[126,1280],TCS:[42,3100],HDFCBANK:[158,920],INFY:[63,1450],ITC:[292,360],TATASTEEL:[606,175],MARUTI:[6,11200],SBIN:[143,700]}};
+const $=id=>document.getElementById(id);
+const sig=STOCKS.map(s=>Math.sqrt(1)*s[4]/100);
+const SIGMA=STOCKS.map((a,i)=>STOCKS.map((b,j)=>i==j?sig[i]*sig[i]:sig[i]*sig[j]*(a[2]==b[2]?.6:.35)));
+const L0=Math.max(...SIGMA.map(r=>r.reduce((x,y)=>x+y,0)));
+const inr=n=>{n=Math.abs(n);return n>=1e7?"₹"+(n/1e7).toFixed(2)+" Cr":n>=1e5?"₹"+(n/1e5).toFixed(2)+" L":"₹"+Math.round(n).toLocaleString("en-IN")};
+const pct=(x,d=1)=>(x*100).toFixed(d)+"%";
+function mus(){const w=st.sw,sw=(w.f+w.t+w.n+w.s)||1;
+ return STOCKS.map(s=>{const g=s[5],sc=(w.f*g[0]+w.t*g[1]+w.n*g[2]+w.s*g[3])/sw;return (11+14*sc)/100})}
+function bounds(){let hi=STOCKS.map((_,i)=>st.mode[i]==2?0:st.cap/100),lo=STOCKS.map((_,i)=>st.mode[i]==1?.02:0),relaxed=false;
+ const t=hi.reduce((a,b)=>a+b,0);if(t<1.0001){const k=1.0001/t;hi=hi.map(h=>h*k);relaxed=true}return{lo,hi,relaxed}}
+function proj(v,lo,hi){let a=-5,b=5;for(let k=0;k<40;k++){const m=(a+b)/2;let s=0;for(let i=0;i<N;i++)s+=Math.min(hi[i],Math.max(lo[i],v[i]-m));s>1?a=m:b=m}
+ const m=(a+b)/2;return v.map((x,i)=>Math.min(hi[i],Math.max(lo[i],x-m)))}
+function opt(g,mu,bd,w){const step=1/(g*L0);for(let k=0;k<200;k++){const v=w.map((wi,i)=>{let q=0;for(let j=0;j<N;j++)q+=SIGMA[i][j]*w[j];return wi+step*(mu[i]-g*q)});w=proj(v,bd.lo,bd.hi)}return w}
+const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+function vol(w){let s=0;for(let i=0;i<N;i++)for(let j=0;j<N;j++)s+=w[i]*w[j]*SIGMA[i][j];return Math.sqrt(s)}
+function greedy(mu,bd){const w=bd.lo.slice();let rem=1-w.reduce((a,b)=>a+b,0);
+ for(const i of mu.map((m,i)=>i).sort((x,y)=>mu[y]-mu[x])){const add=Math.min(bd.hi[i]-w[i],rem);w[i]+=add;rem-=add}return w}
+function solve(mu,bd){let w=bd.hi.map((h,i)=>h>0?1:0);const z=w.reduce((a,b)=>a+b,0);w=proj(w.map(x=>x/z),bd.lo,bd.hi);
+ const T=st.target/100,wG=greedy(mu,bd),rMax=dot(mu,wG),wMin=opt(500,mu,bd,w),rMin=dot(mu,wMin),rf=RF/100;
+ if(T>=rMax)return{w:wG,cash:0,flag:"max",rMax,rMin};
+ if(T<=rMin){const c=Math.min(1,(rMin-T)/(rMin-rf));return{w:wMin,cash:c,flag:c>=1?"min":"",rMax,rMin}}
+ const w0=opt(.3,mu,bd,w),r0=dot(mu,w0);
+ if(r0<T){const al=(T-r0)/(rMax-r0);return{w:w0.map((x,i)=>x+al*(wG[i]-x)),cash:0,flag:"",rMax,rMin}}
+ let a=Math.log(.3),b=Math.log(500),best=w0;
+ for(let k=0;k<20;k++){const m=(a+b)/2;best=opt(Math.exp(m),mu,bd,best);dot(mu,best)>T?a=m:b=m}
+ return{w:best,cash:0,flag:"",rMax,rMin}}
+function curW(){const v=STOCKS.map(s=>((st.hold[s[0]]||[0])[0])*s[3]),inv=v.reduce((a,b)=>a+b,0),tot=Math.max(inv+st.cash,1000);st.capital=tot;return{w:v.map(x=>x/tot),tot:inv/tot}}
+function path(V,r,v,t,z){return V*Math.exp((r-.5*v*v)*t+z*v*Math.sqrt(t))}
+function chart(plan,cur,eq,V0){const W=760,H=300,P={l:62,r:70,t:14,b:28},Y=st.years,ts=[];for(let t=0;t<=Y+1e-9;t+=Y>5?.5:.25)ts.push(t);
+ const lines=[ts.map(t=>path(V0,plan.r,plan.v,t,-1.2816)),ts.map(t=>path(V0,plan.r,plan.v,t,1.2816)),ts.map(t=>path(V0,plan.r,plan.v,t,0)),
+ ts.map(t=>path(st.capital,cur.r,cur.v,t,0)),ts.map(t=>path(st.capital,eq.r,eq.v,t,0))];
+ const all=lines.flat(),lo=Math.min(...all)*.95,hi=Math.max(...all)*1.03,X=t=>P.l+(W-P.l-P.r)*t/Y,Yp=v=>P.t+(H-P.t-P.b)*(1-(v-lo)/(hi-lo));
+ const pts=a=>a.map((v,i)=>X(ts[i]).toFixed(1)+","+Yp(v).toFixed(1)).join(" ");
+ let g="";for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4,y=Yp(v);g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${P.l-8}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--mut)">${inr(v).replace("₹","")}</text>`}
+ for(let t=0;t<=Y;t+=Math.max(1,Math.round(Y/5)))g+=`<text x="${X(t)}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--mut)">${t?t+"y":"now"}</text>`;
+ const band=pts(lines[1])+" "+pts(lines[0].slice().reverse().map((v,i,a)=>v)).split(" ").map((p,i,a)=>p).join(" ");
+ const rev=ts.map((t,i)=>X(ts[ts.length-1-i]).toFixed(1)+","+Yp(lines[0][ts.length-1-i]).toFixed(1)).join(" ");
+ const e=a=>Yp(a[a.length-1]);
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Projected portfolio worth over ${Y} years">${g}
+ <polygon points="${pts(lines[1])} ${rev}" fill="var(--band)"/>
+ <polyline points="${pts(lines[4])}" fill="none" stroke="var(--trim)" stroke-width="2"/>
+ <polyline points="${pts(lines[3])}" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="6 5"/>
+ <polyline points="${pts(lines[2])}" fill="none" stroke="var(--keep)" stroke-width="3.5"/>
+ <text x="${W-P.r+6}" y="${e(lines[2])+4}" font-size="12" font-weight="600" fill="var(--keep)">${inr(lines[2].at(-1))}</text>
+ <text x="${W-P.r+6}" y="${e(lines[1])+4}" font-size="11" fill="var(--mut)">${inr(lines[1].at(-1))}</text>
+ <text x="${W-P.r+6}" y="${e(lines[0])+4}" font-size="11" fill="var(--mut)">${inr(lines[0].at(-1))}</text></svg>`}
+function sigSvg(g){return `<svg width="64" height="26" viewBox="0 0 64 26" aria-hidden="true">`+g.map((s,k)=>{const h=Math.abs(s)*11;return `<rect x="${k*16+3}" y="${s>=0?13-h:13}" width="10" height="${Math.max(h,1)}" rx="1" fill="${s>=0?"var(--keep)":"var(--sell)"}"/>`}).join("")+`<line x1="0" x2="64" y1="13" y2="13" stroke="var(--line)"/></svg>`}
+function calc(){
+ const mu=mus(),bd=bounds(),sol=solve(mu,bd),w=sol.w.map(x=>x<.004?0:x),z=w.reduce((a,b)=>a+b,0),wn=w.map(x=>x/z*(1-sol.cash));
+ const c=curW(),eqw=STOCKS.map(()=>1/N);
+ const stat=x=>({r:dot(mu,x),v:vol(x)});
+ const plan=stat(wn);plan.r+=sol.cash*RF/100;const cash=sol.cash;const cur=c.tot>0?stat(c.w):{r:RF/100,v:0},eq=stat(eqw);cur.r+=(1-c.tot)*RF/100;
+ const trades=wn.map((t,i)=>(t-c.w[i])*st.capital),turn=trades.reduce((a,b)=>a+Math.abs(b),0),cost=turn*st.cost/100;
+ const V0=st.capital-cost+ (1-c.tot>0?0:0);
+ // cash leftover (unallocated) is invested too
+ const warns=[];
+ if(sol.flag=="max")warns.push(`Target ${st.target}% is above what these limits allow. Best reachable is ${pct(sol.rMax)}. Raise the single-stock cap or trust more signals.`);
+ if(cash>0)warns.push(`Target ${st.target}% is below the lowest-risk stock mix (${pct(sol.rMin)}). Plan holds ${pct(cash,0)} in cash/liquid funds at ${RF}% to hit it.`);
+ if(bd.relaxed)warns.push("Cap too low for the stocks you left in. Cap was relaxed so weights can sum to 100%.");
+ if(c.tot>1)warns.push("Current holdings add to more than 100%. They were scaled down to 100%.");
+ return{cash,mu,wn,c,plan,cur,eq,trades,turn,cost,V0,warns,sol}}
+function render(){
+ const d=calc(),Y=st.years,med=path(d.V0,d.plan.r,d.plan.v,Y,0),p10=path(d.V0,d.plan.r,d.plan.v,Y,-1.2816),p90=path(d.V0,d.plan.r,d.plan.v,Y,1.2816),curEnd=path(st.capital,d.cur.r,d.cur.v,Y,0);
+ $("big").innerHTML=`${inr(st.capital)} → ${inr(med)} <small>in ${Y} year${Y>1?"s":""}, median</small>`;
+ const sh=(d.plan.r-RF/100)/d.plan.v,effN=1/d.wn.reduce((a,x)=>a+x*x,0),kept=d.wn.filter(x=>x>0).length;
+ $("stats").innerHTML=`<div><b>${pct(d.plan.r)}</b>expected return</div><div><b>${pct(d.plan.v)}</b>volatility</div><div><b>${isFinite(sh)?sh.toFixed(2):"–"}</b>Sharpe vs ${RF}% risk-free</div><div><b>${inr(p10)} – ${inr(p90)}</b>10th–90th percentile</div><div><b>${kept} of ${N}</b>stocks kept</div>${d.cash>0?`<div><b>${pct(d.cash,0)}</b>in cash</div>`:""}<div><b>${inr(d.cost)}</b>trading cost</div><div><b>${med>=curEnd?"+":"−"}${inr(med-curEnd)}</b>vs current holdings</div>`;
+ $("warns").innerHTML=d.warns.map(w=>`<div class="warn">${w}</div>`).join("");
+ $("chart").innerHTML=chart(d.plan,d.cur,d.eq,d.V0);
+ // rows
+ const info=STOCKS.map((s,i)=>{const t=d.wn[i],n=d.c.w[i],dl=d.trades[i];let tag,col;
+  if(t>0&&n==0){tag="Buy new";col="keep"}else if(t==0&&n>0){tag="Sell all";col="sell"}else if(t==0){tag="Skip";col="mut"}
+  else if(t-n>.005){tag="Buy more";col="keep"}else if(n-t>.005){tag="Trim";col="trim"}else{tag="Hold";col="ink"}
+  return{i,s,t,n,dl,tag,col}}).sort((a,b)=>b.t-a.t||b.n-a.n);
+ const cnt=k=>info.filter(x=>x.tag==k).length;
+ $("sum").innerHTML=[["Buy new","keep"],["Buy more","keep"],["Hold","ink"],["Trim","trim"],["Sell all","sell"],["Skip","mut"]].map(([k,c])=>`<span class="chip" style="color:var(--${c})">${cnt(k)} ${k.toLowerCase()}</span>`).join("");
+ const act=x=>{const sh=Math.floor(Math.abs(x.dl)/x.s[3]);return x.tag=="Hold"||x.tag=="Skip"?`<span class="tag" style="color:var(--${x.col})">${x.tag}</span>`:`<span class="tag" style="color:var(--${x.col})">${x.tag}</span><small>${x.dl>0?"Buy":"Sell"} ${inr(x.dl)} · ~${sh.toLocaleString("en-IN")} sh @ ₹${x.s[3].toLocaleString("en-IN")}</small>`};
+ $("rows").innerHTML=info.map(x=>`<tr><td><b>${x.s[0]}</b><small>${x.s[1]} · ${x.s[2]}</small></td><td title="Fundamental, technical, news, sentiment">${sigSvg(x.s[5])}</td><td class="r">${pct(d.mu[x.i])}</td>
+ <td class="r"><input type="number" min="0" step="1" aria-label="Quantity held in ${x.s[0]}" data-q="${x.s[0]}" value="${(st.hold[x.s[0]]||[0])[0]}"></td>
+ <td><span class="tb"><span style="width:${Math.min(100,x.t/(st.cap/100)*100)}%"></span></span>${pct(x.t)}</td><td>${act(x)}</td>
+ <td><span class="seg" data-i="${x.i}">${["Auto","Keep","Skip"].map((l,m)=>`<button aria-pressed="${st.mode[x.i]==m}" data-m="${m}">${l}</button>`).join("")}</span></td></tr>`).join("");
+ const sg=v=>(v<0?"−":"+")+inr(v),cc=v=>v>=0?"keep":"sell",V={"Hold":["Keep","keep"],"Buy more":["Keep, add more","keep"],"Trim":["Trim","trim"],"Sell all":["Exit","sell"]};
+ const held=info.filter(x=>st.hold[x.s[0]]).sort((a,b)=>b.n-a.n);let inv=0,cv=0,dp=0;
+ $("holdBody").innerHTML=held.map(x=>{const s=x.s,[q,avg]=st.hold[s[0]],val=q*s[3],iv=q*avg,pl=val-iv,dy=DAY[s[0]],v=V[x.tag]||["Keep","keep"];inv+=iv;cv+=val;dp+=val-val/(1+dy);
+ return `<tr><td><b>${s[0]}</b><small>${s[1]}</small></td><td class="r"><input type="number" min="0" step="1" aria-label="Quantity of ${s[0]}" data-q="${s[0]}" value="${q}"></td><td class="r"><input type="number" min="0" step="0.05" aria-label="Average cost of ${s[0]}" data-a="${s[0]}" value="${avg}"></td><td class="r">${s[3].toLocaleString("en-IN",{minimumFractionDigits:2})}</td><td class="r">${inr(val)}</td><td class="r pl" style="color:var(--${cc(pl)})">${sg(pl)}</td><td class="r" style="color:var(--${cc(pl)})">${((s[3]/avg-1)*100).toFixed(2)}%</td><td class="r" style="color:var(--${cc(dy)})">${(dy*100).toFixed(2)}%</td><td><span class="tag" style="color:var(--${v[1]})">${v[0]}</span></td></tr>`}).join("")||`<tr><td colspan="9" style="color:var(--mut)">No holdings yet. Enter a quantity in the table below to add one.</td></tr>`;
+ $("holdSum").innerHTML=`<div><b>${inr(inv)}</b>invested</div><div><b>${inr(cv)}</b>current value</div><div><b style="color:var(--${cc(cv-inv)})">${sg(cv-inv)} (${inv?((cv/inv-1)*100).toFixed(2):"0.00"}%)</b>total P&amp;L</div><div><b style="color:var(--${cc(dp)})">${sg(dp)}</b>day P&amp;L</div><div><b>${inr(st.cash)}</b>free cash</div>`;
+ const grp=[["Keep",["Hold","Buy more"],"keep"],["Trim",["Trim"],"trim"],["Exit",["Sell all"],"sell"],["Buy new",["Buy new"],"keep"]];
+ $("board").innerHTML=grp.map(([t,tags,c])=>{const L=info.filter(x=>tags.includes(x.tag));return `<div style="color:var(--${c})"><h3>${t} (${L.length})</h3><ul style="color:var(--ink)">${L.map(x=>{const sh=Math.floor(Math.abs(x.dl)/x.s[3]);return `<li><b>${x.s[0]}</b> ${pct(x.n,0)} → ${pct(x.t,0)}<small>${x.tag=="Hold"?"No trade needed":(x.dl>0?"Buy ":"Sell ")+inr(x.dl)+" · ~"+sh.toLocaleString("en-IN")+" sh"}</small></li>`}).join("")||`<li class="none">None</li>`}</ul></div>`}).join("");
+ const sec=SEC.map((k,j)=>({k,j,w:STOCKS.reduce((a,s,i)=>a+(s[2]==k?d.wn[i]:0),0)})).filter(x=>x.w>0).sort((a,b)=>b.w-a.w);
+ $("secbar").innerHTML=sec.map(x=>`<span style="width:${x.w*100}%;background:${COL[x.j%COL.length]}" title="${x.k} ${pct(x.w)}"></span>`).join("");
+ $("secleg").innerHTML=sec.map(x=>`<span><i style="background:${COL[x.j%COL.length]}"></i>${x.k} ${pct(x.w,0)}</span>`).join("");
+ $("v-target").textContent=st.target+"%";$("v-years").textContent=Y+" yr";$("v-cap").textContent=st.cap+"%";$("v-cost").textContent=st.cost.toFixed(2)+"%";
+ for(const k of"ftns")$("v-"+k).textContent=st.sw[k].toFixed(1)+"×"}
+// wiring
+const bind=(id,fn)=>$(id).addEventListener("input",e=>{fn(+e.target.value);render()});
+bind("target",v=>st.target=v);bind("years",v=>st.years=v);bind("cap",v=>st.cap=v);bind("cost",v=>st.cost=v);
+$("cash").addEventListener("input",e=>{st.cash=Math.max(0,+e.target.value||0);render()});
+for(const k of"ftns")bind("sw-"+k,v=>st.sw[k]=v);
+$("rows").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.mode[+b.parentNode.dataset.i]=+b.dataset.m;render()});
+document.addEventListener("change",e=>{const t=e.target,q=t.dataset.q,a=t.dataset.a,sy=q||a;if(!sy)return;const s=STOCKS.find(x=>x[0]==sy),hd=st.hold[sy]||[0,s[3]];
+ if(q)hd[0]=Math.max(0,Math.round(+t.value||0));else hd[1]=Math.max(.01,+t.value||hd[1]);
+ if(hd[0]>0)st.hold[sy]=hd;else delete st.hold[sy];render()});
+$("presets").innerHTML=[["Steady",11],["Balanced",15],["Growth",20]].map(([n,v])=>`<button data-v="${v}">${n} ${v}%</button>`).join("");
+$("presets").addEventListener("click",e=>{const b=e.target.closest("button");if(b){st.target=+b.dataset.v;$("target").value=st.target;render()}});
+$("target").value=st.target;$("years").value=st.years;$("cash").value=st.cash;$("cap").value=st.cap;$("cost").value=st.cost;
+for(const k of"ftns")$("sw-"+k).value=st.sw[k];
+render();
+</script>
+</body>
+</html>

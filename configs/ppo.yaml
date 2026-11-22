@@ -1,0 +1,10 @@
+algorithm: PPO
+learning_rate: 0.0003
+n_steps: 512
+batch_size: 256
+gamma: 0.99
+gae_lambda: 0.95
+clip_range: 0.2
+ent_coef: 0.0
+total_timesteps: 30000
+n_envs: 4

@@ -1,0 +1,11 @@
+lookback: 10
+technical: [ret_1, ret_5, ret_21, sma_ratio_20, sma_ratio_50, ema_ratio_12, macd, rsi_14, boll_pct_b, atr_ratio, vol_20, volume_ratio]
+clip_sigma: 5.0
+news_pca_dims: 16
+groups:
+  T: [technical]
+  T+F: [technical, fundamental]
+  T+S: [technical, sentiment]
+  T+N: [technical, news]
+  T+F+S: [technical, fundamental, sentiment]
+  T+F+N+S: [technical, fundamental, sentiment, news]

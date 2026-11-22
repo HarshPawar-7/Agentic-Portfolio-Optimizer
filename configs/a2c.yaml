@@ -1,0 +1,8 @@
+algorithm: A2C
+learning_rate: 0.0007
+n_steps: 32
+gamma: 0.99
+gae_lambda: 0.95
+ent_coef: 0.01
+total_timesteps: 30000
+n_envs: 4

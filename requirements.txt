@@ -1,0 +1,12 @@
+# PortfolioAI frontend environment (separate from the research env if you prefer)
+streamlit>=1.37
+pyarrow==17.0.0        # pinned: newer pyarrow requires NumPy 2, this project pins NumPy 1.26
+numpy>=1.26,<2
+pandas>=2.0
+scipy>=1.11
+scikit-learn>=1.3
+matplotlib>=3.7
+pyyaml>=6.0
+gymnasium>=0.29
+stable-baselines3>=2.3
+tabulate>=0.9

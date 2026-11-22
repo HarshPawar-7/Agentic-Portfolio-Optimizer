@@ -1,0 +1,14 @@
+"""Global seeding for reproducibility."""
+from __future__ import annotations
+import os, random
+import numpy as np
+
+def set_global_seed(seed: int) -> None:
+    os.environ["PYTHONHASHSEED"] = str(seed)
+    random.seed(seed)
+    np.random.seed(seed)
+    try:
+        import torch
+        torch.manual_seed(seed)
+    except ImportError:
+        pass

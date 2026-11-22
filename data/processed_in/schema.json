@@ -1,0 +1,64 @@
+{
+ "groups": {
+  "T": {
+   "shape": [
+    3699,
+    10,
+    12
+   ],
+   "features": [
+    "technical:ret_1",
+    "technical:ret_5",
+    "technical:ret_21",
+    "technical:sma_ratio_20",
+    "technical:sma_ratio_50",
+    "technical:ema_ratio_12",
+    "technical:macd",
+    "technical:rsi_14",
+    "technical:boll_pct_b",
+    "technical:atr_ratio",
+    "technical:vol_20",
+    "technical:volume_ratio"
+   ]
+  },
+  "T+F+N+S": {
+   "shape": [
+    3699,
+    10,
+    30
+   ],
+   "features": [
+    "technical:ret_1",
+    "technical:ret_5",
+    "technical:ret_21",
+    "technical:sma_ratio_20",
+    "technical:sma_ratio_50",
+    "technical:ema_ratio_12",
+    "technical:macd",
+    "technical:rsi_14",
+    "technical:boll_pct_b",
+    "technical:atr_ratio",
+    "technical:vol_20",
+    "technical:volume_ratio",
+    "fundamental:roe",
+    "fundamental:roa",
+    "fundamental:net_margin",
+    "fundamental:gross_margin",
+    "fundamental:debt_to_equity",
+    "fundamental:revenue_growth",
+    "fundamental:equity_ratio",
+    "sentiment:sent_net",
+    "sentiment:sent_roll7",
+    "sentiment:sent_momentum",
+    "sentiment:sent_dispersion",
+    "sentiment:has_news",
+    "news:news_count",
+    "news:has_news",
+    "news:emb_0",
+    "news:emb_1",
+    "news:emb_2",
+    "news:emb_3"
+   ]
+  }
+ }
+}
