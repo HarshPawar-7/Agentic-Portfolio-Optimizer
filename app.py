@@ -150,6 +150,14 @@ def compute_summary(m: dict, res: dict, capital: float):
     equity = pd.Series(equity_curve(rets.values) * capital, index=rets.index, name="Portfolio value")
     return met, equity
 
+def run_benchmark(m: dict, rets: pd.DataFrame, full: pd.DataFrame, kind: str, kappa: float):
+    """Run a named classic benchmark over exactly the strategy's return window."""
+    kind = "Buy and Hold" if kind == "Buy and Hold" else "Equal Weight (monthly)"
+    return run_baseline(kind, rets, full, kappa)
+
+def benchmark_label(kind: str) -> str:
+    return "Buy & Hold" if kind == "Buy and Hold" else "Equal Split"
+
 def make_pdf(m: dict, label: str, capital: float, kappa_txt: str, met: dict, equity: pd.Series) -> bytes:
     """One-page PDF report using only matplotlib (already a frontend dependency)."""
     clean = label.encode("ascii", "ignore").decode().strip()
@@ -176,13 +184,22 @@ def sharpe_verdict(s: float) -> str:
     if s >= 0: return "🟠 Weak — low reward for the risk taken"
     return "🔴 Negative — lost money after adjusting for risk"
 
-def show_result(m: dict, res: dict, capital: float, label: str):
+def show_result(m: dict, res: dict, capital: float, label: str, kappa: float = 5.0,
+                benchmark_kind: str = "Equal Weight (monthly)",
+                benchmark_result: dict | None = None):
     sym = m["symbol"]; rets = res["returns"]
-    full = get_returns(m["key"]); bench = full.loc[rets.index].mean(axis=1).values
+    full = get_returns(m["key"])
+    if benchmark_result is None:
+        benchmark_res = run_baseline(benchmark_kind, full.loc[rets.index], full, kappa)
+        bench_rets = benchmark_res["returns"].reindex(rets.index).fillna(0.0)
+    else:
+        bench_rets = benchmark_result["returns"].reindex(rets.index).fillna(0.0)
     met = summarize(rets.values, res["turnover"].values if "turnover" in res else None,
                     res["costs"].values if "costs" in res else None, rf_annual=m["rf"],
-                    benchmark=bench[-len(rets):] if len(bench) >= len(rets) else None)
+                    benchmark=bench_rets.values)
     equity = pd.Series(equity_curve(rets.values) * capital, index=rets.index, name="Portfolio value")
+    bench_equity = pd.Series(equity_curve(bench_rets.values) * capital, index=bench_rets.index,
+                             name=benchmark_label(benchmark_kind))
     years = len(rets) / 252
     st.success(f"**In plain words:** {money(capital, sym)} became **{money(float(equity.iloc[-1]), sym)}** "
                f"over {years:.1f} years ({met['cumulative_return']:+.0%} in total). "
@@ -194,10 +211,27 @@ def show_result(m: dict, res: dict, capital: float, label: str):
     c2.metric("Return per year", f"{met['ann_return']:.1%}", help="Average yearly growth, smoothed over the whole period.")
     c3.metric("Sharpe ratio", f"{met['sharpe']:.2f}", help="Reward per unit of risk. Above 1 is strong, 0.5–1 is decent, below 0.5 is weak.")
     c4.metric("Biggest fall (max drawdown)", f"{met['max_drawdown']:.1%}", help="The worst peak-to-bottom drop your money would have suffered.")
+    bench_name = benchmark_label(benchmark_kind)
+    bench_met = summarize(bench_rets.values, rf_annual=m["rf"], benchmark=None)
+    excess_return = met["cumulative_return"] - bench_met["cumulative_return"]
+    st.subheader(f"📊 How it compares with {bench_name}")
+    b1, b2, b3, b4 = st.columns(4)
+    b1.metric(f"{bench_name} final value", money(float(bench_equity.iloc[-1]), sym))
+    b2.metric("Excess final value", money(float(equity.iloc[-1] - bench_equity.iloc[-1]), sym),
+              f"{excess_return:+.1%} cumulative")
+    b3.metric("Alpha per year", f"{met.get('alpha_ann', 0.0):+.1%}",
+              help="Estimated annual return above what beta and the benchmark would explain.")
+    b4.metric("Beta", f"{met.get('beta', 0.0):.2f}",
+              help="Sensitivity to benchmark returns. 1.0 moves roughly like the benchmark; below 1.0 is less sensitive.")
     clean_label = label.encode("ascii", "ignore").decode().strip()
     fig, axes = plt.subplots(2, 1, figsize=(10, 5), sharex=True)
-    axes[0].plot(equity.index, equity.values); axes[0].set_ylabel(f"Value ({sym})"); axes[0].grid(alpha=0.3); axes[0].set_title(clean_label)
+    axes[0].plot(equity.index, equity.values, label=clean_label)
+    axes[0].plot(bench_equity.index, bench_equity.values, label=bench_name, linestyle="--", color="gray")
+    axes[0].set_ylabel(f"Value ({sym})"); axes[0].grid(alpha=0.3); axes[0].set_title(clean_label); axes[0].legend()
     axes[1].fill_between(rets.index, drawdown_series(rets.values), 0, color="crimson", alpha=0.4)
+    axes[1].plot(bench_rets.index, drawdown_series(bench_rets.values), color="gray",
+                 linestyle="--", label=bench_name)
+    axes[1].legend()
     axes[1].set_ylabel("Fall from peak"); axes[1].grid(alpha=0.3)
     fig.tight_layout(); st.pyplot(fig); plt.close(fig)
     with st.expander("See all the detailed numbers"):
@@ -290,6 +324,7 @@ def page_simulator(m: dict):
         capital = st.number_input(f"Starting amount ({m['symbol']})", min_value=1_000, max_value=100_000_000, value=100_000, step=1_000)
         kappa = st.slider("Trading fee (bps)", 0, 50, 5,
                           help="Fee charged on each trade, in basis points. 5 bps ≈ a low-cost broker; 50 bps ≈ an expensive one. Watch what it does to the AI agents!")
+        benchmark_kind = st.selectbox("Compare against", ["Equal Weight (monthly)", "Buy and Hold"])
         is_rl = STRATEGIES[strat_label].startswith("RL:")
         period = st.selectbox("Time period", ["Test years (2021–2024)", "COVID years (2019–2020)", "All years (2010–2024)"], disabled=is_rl)
         run = st.button("▶️ Run my simulation", type="primary")
@@ -319,7 +354,11 @@ def page_simulator(m: dict):
                 rets = full.loc[lo:hi]
                 res = run_custom(np.array(weights, dtype=float), tickers, rebalanced, rets, float(kappa)) if kind == "Custom" \
                     else run_baseline(kind, rets, full, float(kappa))
-            show_result(m, res, float(capital), f"{strat_label} @ {kappa} bps fee")
+            benchmark_window = full.loc[res["returns"].index]
+            benchmark_res = run_baseline(benchmark_kind, benchmark_window, full, float(kappa))
+            show_result(m, res, float(capital), f"{strat_label} @ {kappa} bps fee",
+                        kappa=float(kappa), benchmark_kind=benchmark_kind,
+                        benchmark_result=benchmark_res)
 
 COMPARE_STRATEGIES = {k: v for k, v in STRATEGIES.items() if v != "Custom"}
 PERIODS = {"Test years (2021–2024)": "test", "COVID years (2019–2020)": "validation", "All years (2010–2024)": "full"}
