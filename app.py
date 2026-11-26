@@ -158,6 +158,21 @@ def run_benchmark(m: dict, rets: pd.DataFrame, full: pd.DataFrame, kind: str, ka
 def benchmark_label(kind: str) -> str:
     return "Buy & Hold" if kind == "Buy and Hold" else "Equal Split"
 
+def simulation_export(rets: pd.Series, equity: pd.Series, bench_rets: pd.Series,
+                      bench_equity: pd.Series) -> pd.DataFrame:
+    """Build an aligned daily export for a strategy and its benchmark."""
+    export = pd.DataFrame({
+        "strategy_return": rets,
+        "strategy_value": equity,
+        "strategy_drawdown": drawdown_series(rets.values),
+        "benchmark_return": bench_rets,
+        "benchmark_value": bench_equity,
+        "benchmark_drawdown": drawdown_series(bench_rets.values),
+        "active_return": rets - bench_rets,
+    }, index=rets.index)
+    export.index.name = "date"
+    return export
+
 def make_pdf(m: dict, label: str, capital: float, kappa_txt: str, met: dict, equity: pd.Series) -> bytes:
     """One-page PDF report using only matplotlib (already a frontend dependency)."""
     clean = label.encode("ascii", "ignore").decode().strip()
@@ -237,11 +252,15 @@ def show_result(m: dict, res: dict, capital: float, label: str, kappa: float = 5
     with st.expander("See all the detailed numbers"):
         detail = pd.DataFrame({k: [round(v, 4)] for k, v in met.items()}).T.rename(columns={0: "value"})
         st.dataframe(detail, width="stretch")
-    report = (f"PortfolioAI simulation — {label} ({m['market_name']})\nStarting amount: {money(capital, sym)}\n" +
+    report = (f"PortfolioAI simulation — {label} ({m['market_name']})\nStarting amount: {money(capital, sym)}\n"
+              f"Benchmark: {bench_name}\nBenchmark final value: {money(float(bench_equity.iloc[-1]), sym)}\n"
+              f"Excess final value: {money(float(equity.iloc[-1] - bench_equity.iloc[-1]), sym)}\n" +
               "\n".join(f"{k}: {v:.4f}" for k, v in met.items()) +
               "\n\nResearch/educational tool. Backtests do not guarantee future performance; not financial advice.")
     cc1, cc2, cc3 = st.columns(3)
-    cc1.download_button("⬇️ Download daily results (CSV)", equity.rename("portfolio_value").to_csv(), file_name="simulation_equity.csv")
+    daily_results = simulation_export(rets, equity, bench_rets, bench_equity)
+    cc1.download_button("⬇️ Download daily results (CSV)", daily_results.to_csv(),
+                        file_name="simulation_comparison.csv")
     cc2.download_button("⬇️ Download report (.txt)", report, file_name="simulation_report.txt")
     kappa_txt = label.rsplit("@", 1)[-1].replace("bps fee", "").replace("bps", "").strip() if "@" in label else ""
     cc3.download_button("⬇️ Download report (PDF)", make_pdf(m, label, capital, kappa_txt, met, equity),
@@ -354,7 +373,9 @@ def page_simulator(m: dict):
                 rets = full.loc[lo:hi]
                 res = run_custom(np.array(weights, dtype=float), tickers, rebalanced, rets, float(kappa)) if kind == "Custom" \
                     else run_baseline(kind, rets, full, float(kappa))
-            benchmark_window = full.loc[res["returns"].index]
+            first_pos = full.index.get_indexer([res["returns"].index[0]])[0]
+            last_pos = full.index.get_indexer([res["returns"].index[-1]])[0]
+            benchmark_window = full.iloc[max(first_pos - 1, 0):last_pos + 1]
             benchmark_res = run_baseline(benchmark_kind, benchmark_window, full, float(kappa))
             show_result(m, res, float(capital), f"{strat_label} @ {kappa} bps fee",
                         kappa=float(kappa), benchmark_kind=benchmark_kind,
