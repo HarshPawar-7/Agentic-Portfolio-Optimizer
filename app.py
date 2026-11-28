@@ -426,10 +426,12 @@ def page_compare(m: dict):
         table.loc["final_value"] = [float(eq_a.iloc[-1]), float(eq_b.iloc[-1])]
         st.dataframe(table, width="stretch")
         c1, c2, c3 = st.columns(3)
+        sharpe_gap = abs(met_a["sharpe"] - met_b["sharpe"])
         c1.metric("🏆 Better risk score (Sharpe)", la if met_a["sharpe"] >= met_b["sharpe"] else lb,
-                  f"{max(met_a['sharpe'], met_b['sharpe']):.2f} vs {min(met_a['sharpe'], met_b['sharpe']):.2f}")
-        c2.metric("🏆 More money at the end", la if eq_a.iloc[-1] >= eq_b.iloc[-1] else lb,
-                  money(max(float(eq_a.iloc[-1]), float(eq_b.iloc[-1])), m["symbol"]))
+                  f"{sharpe_gap:.2f} higher")
+        value_gap = float(eq_a.iloc[-1] - eq_b.iloc[-1])
+        c2.metric("🏆 More money at the end", la if value_gap >= 0 else lb,
+                  f"{money(abs(value_gap), m['symbol'])} advantage")
         c3.metric("🏆 Smaller worst fall", la if met_a["max_drawdown"] >= met_b["max_drawdown"] else lb,
                   f"{max(met_a['max_drawdown'], met_b['max_drawdown']):.1%}")
         fig, ax = plt.subplots(figsize=(10, 4))
